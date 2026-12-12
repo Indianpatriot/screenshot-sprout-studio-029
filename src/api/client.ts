@@ -1,10 +1,4 @@
-import type {
-  AuthResponse,
-  Booking,
-  EventFilters,
-  EventItem,
-  EventPayload,
-} from "@/types";
+import type { AuthResponse, Booking, EventFilters, EventItem, EventPayload } from "@/types";
 
 const API_URL = (import.meta.env["VITE_API_URL"] as string | undefined) ?? "http://localhost:5000";
 const TOKEN_KEY = "event-ticket-token";
@@ -20,6 +14,7 @@ export class ApiError extends Error {
   }
 }
 
+// Central HTTP wrapper: attaches the stored JWT and redirects to /login on 401.
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set("Content-Type", "application/json");
@@ -27,8 +22,16 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getStoredToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  const response = await fetch(`${API_URL}${path}`, { ...options, headers });
-  const body = await response.json().catch(() => null) as { message?: string } | T | null;
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, { ...options, headers });
+  } catch {
+    throw new ApiError(
+      `Unable to reach the API server at ${API_URL}. Please ensure the backend is running.`,
+      0,
+    );
+  }
+  const body = (await response.json().catch(() => null)) as { message?: string } | T | null;
 
   if (!response.ok) {
     if (response.status === 401) {
@@ -38,9 +41,10 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
       }
     }
 
-    const message = typeof body === "object" && body !== null && "message" in body
-      ? String(body.message)
-      : "Something went wrong. Please try again.";
+    const message =
+      typeof body === "object" && body !== null && "message" in body
+        ? String(body.message)
+        : "Something went wrong. Please try again.";
     throw new ApiError(message, response.status);
   }
 
@@ -100,16 +104,23 @@ export const authApi = {
 };
 
 export const eventApi = {
-  list: (filters?: EventFilters) => request<EventItem[]>(filters ? `/api/events/search${toQueryString(filters)}` : "/api/events"),
+  list: (filters?: EventFilters) =>
+    request<EventItem[]>(filters ? `/api/events/search${toQueryString(filters)}` : "/api/events"),
   book: (id: string, tickets: number) =>
-    request<Booking>(`/api/events/${id}/book`, { method: "POST", body: JSON.stringify({ tickets }) }),
+    request<Booking>(`/api/events/${id}/book`, {
+      method: "POST",
+      body: JSON.stringify({ tickets }),
+    }),
   create: (payload: EventPayload) =>
     request<EventItem>("/api/events", { method: "POST", body: JSON.stringify(payload) }),
   update: (id: string, payload: EventPayload) =>
     request<EventItem>(`/api/events/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
   remove: (id: string) => request<void>(`/api/events/${id}`, { method: "DELETE" }),
   addSeats: (id: string, seats: number) =>
-    request<EventItem>(`/api/events/${id}/add-seats`, { method: "POST", body: JSON.stringify({ seats }) }),
+    request<EventItem>(`/api/events/${id}/add-seats`, {
+      method: "POST",
+      body: JSON.stringify({ seats }),
+    }),
 };
 
 export const bookingApi = {

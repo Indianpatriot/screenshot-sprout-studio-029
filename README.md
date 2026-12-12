@@ -26,11 +26,18 @@ The frontend expects the API contract from the assessment, including `/api/auth`
 
 ### Backend
 
-This repository contains the frontend only. Run the compatible REST API separately using the backend project's documented setup and point `VITE_API_URL` at it. The API must implement the event, booking, authentication, validation, cancellation, and admin rules described in the assessment.
+The backend REST API lives in `backend/` (Express + TypeScript + SQLite via `node:sqlite`).
+
+1. `cd backend`
+2. Install dependencies with `npm install`.
+3. Copy `backend/.env.example` to `backend/.env` (optional; defaults to `PORT=5000`, `CORS_ORIGIN=http://localhost:8080`, and `DATABASE_PATH=./data/events.sqlite`).
+4. Start the API server with `npm run dev`.
+
+On first startup, the backend seeds sample upcoming events and a default admin account (`admin@passage.app` / `admin1234`).
 
 ## Deployment
 
-The project is suitable for Vercel or Netlify as a Vite SPA. Use the build command `npm run build`, publish the generated `dist` directory, and configure the `VITE_API_URL` environment variable for the deployed backend. Add a history fallback so `/login`, `/register`, `/my-bookings`, and `/admin` resolve to the SPA entry point.
+The project includes `vercel.json` and `netlify.toml` for deploying to Vercel or Netlify. Use the build command `npm run build` and configure the `VITE_API_URL` environment variable to point to your deployed backend API. Nitro automatically detects Vercel and Netlify build environments and outputs the corresponding deployment bundle.
 
 ## Screenshots
 
@@ -41,7 +48,15 @@ The project is suitable for Vercel or Netlify as a Vite SPA. Use the build comma
 
 ## Test report
 
-The test suite covers booking-count validation, sold-out and started button states, live booking totals, cancellation visibility rules, and authentication/admin route guards. Run `npm run test` to execute the Vitest and React Testing Library suite. Run `npm run typecheck` and `npm run build` for static and production verification.
+The test suite covers booking-count validation, sold-out and started button states, live booking totals, cancellation visibility rules, `bookedAt` display, and authentication/admin route guards. Run `npm run test` to execute the Vitest and React Testing Library suite. Run `npm run typecheck`, `npm run lint`, and `npm run build` for static and production verification.
+
+Latest local verification:
+
+- Frontend `npm run test`: **6 test files passed, 13 tests passed** (`booking-rules.test.ts`, `route-guards.test.tsx`, `EventCard.test.tsx`, `BookModal.test.tsx`, `BookingsPage.test.tsx`, `app-routing.test.tsx`).
+- Backend `cd backend && npm run test`: **1 test file passed, 5 tests passed** (`tests/api.test.ts`).
+- `npm run typecheck` (frontend & backend): passed with 0 errors.
+- `npm run lint`: passed with 0 errors.
+- `npm run build`: client, SSR, and Nitro production bundles built successfully.
 
 ## My AI Usage
 

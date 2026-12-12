@@ -27,16 +27,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const value = useMemo<AuthContextValue>(() => ({
-    user,
-    isLoading,
-    login: (email, password) => completeAuth(authApi.login({ email, password })),
-    register: (name, email, password) => completeAuth(authApi.register({ name, email, password })),
-    logout: () => {
-      clearStoredAuth();
-      setUser(null);
-    },
-  }), [isLoading, user]);
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      isLoading,
+      login: (email, password) => completeAuth(authApi.login({ email, password })),
+      register: (name, email, password) =>
+        completeAuth(authApi.register({ name, email, password })),
+      logout: () => {
+        clearStoredAuth();
+        setUser(null);
+      },
+    }),
+    [isLoading, user],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

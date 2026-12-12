@@ -87,7 +87,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Discover and reserve tickets for the events that matter." },
       { name: "author", content: "Passage" },
       { property: "og:title", content: "Passage — Event tickets, worth showing up for" },
-      { property: "og:description", content: "Discover and reserve tickets for the events that matter." },
+      {
+        property: "og:description",
+        content: "Discover and reserve tickets for the events that matter.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
